@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}News - India News{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-newspaper me-2"></i>Latest News</h2>
+    {% if user.groups.all.0.name == 'Uploader' or user.groups.all.0.name == 'Admin' or user.is_superuser %}
+    <a href="{% url 'news:upload_news' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle me-2"></i>Upload News
+    </a>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Filter News</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <label for="state" class="form-label">State</label>
+                <select name="state" id="state" class="form-select" onchange="this.form.submit()">
+                    <option value="">All States</option>
+                    {% for state in states %}
+                    <option value="{{ state.id }}" {% if selected_state == state.id %}selected{% endif %}>
+                        {{ state.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label for="district" class="form-label">District</label>
+                <select name="district" id="district" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Districts</option>
+                    {% for district in districts %}
+                    <option value="{{ district.id }}" {% if selected_district == district.id %}selected{% endif %}>
+                        {{ district.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="{% url 'news:news_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if news_list %}
+<div class="row">
+    {% for news in news_list %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm news-card">
+            <div class="card-body">
+                <h5 class="card-title">{{ news.title }}</h5>
+                <p class="card-text text-muted">{{ news.description|truncatewords:30 }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-geo-alt me-1"></i>{{ news.district.name }}, {{ news.state.name }}
+                    </small>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">
+                        <i class="bi bi-person me-1"></i>{{ news.get_uploader_name }}
+                    </small>
+                    <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>{{ news.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+                <a href="{% url 'news:news_detail' news.pk %}" class="btn btn-outline-primary btn-sm mt-2 w-100">
+                    Read More
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle me-2"></i>No news articles found.
+    {% if user.groups.all.0.name == 'Uploader' or user.groups.all.0.name == 'Admin' or user.is_superuser %}
+    <a href="{% url 'news:upload_news' %}">Upload the first news article!</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('state').addEventListener('change', function() {
+    const districtSelect = document.getElementById('district');
+    districtSelect.innerHTML = '<option value="">All Districts</option>';
+});
+</script>
+{% endblock %}
